@@ -7,7 +7,8 @@
   "preview_urls": false,
   // `wrangler deploy` (no --env) publishes the workers.dev preview without touching the zone.
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "vars": { "SITE_URL": "https://carwash.directory" },
+  // GA_MEASUREMENT_ID is public. gtag.js loads only when the request hostname is the SITE_URL hostname.
+  "vars": { "SITE_URL": "https://carwash.directory", "GA_MEASUREMENT_ID": "G-32F293FC59" },
   "observability": { "enabled": false },
   // Routes live only on env.production, the same pattern as accidentattorney-directory. They are zone routes
   // (not Custom Domains) because the zone has proxied DNS records for the apex and www that the API token cannot edit.
@@ -17,7 +18,7 @@
       "name": "carwash-directory",
       "workers_dev": true,
       "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-      "vars": { "SITE_URL": "https://carwash.directory" },
+      "vars": { "SITE_URL": "https://carwash.directory", "GA_MEASUREMENT_ID": "G-32F293FC59" },
       "routes": [
         { "pattern": "carwash.directory/*", "zone_name": "carwash.directory" },
         { "pattern": "www.carwash.directory/*", "zone_name": "carwash.directory" }
