@@ -25,7 +25,7 @@ export const CITIES: City[] = [
     zips: ['78701', '78702', '78704', '78705', '78722', '78723', '78731', '78745', '78749', '78750', '78756', '78757'],
     intro: [
       'Austin cars take a beating from cedar and oak pollen in spring, fine limestone dust year-round and long stretches of UV-heavy sun. That makes a regular rinse more than a vanity thing: pollen and bug residue left on paint in summer heat can etch the clear coat.',
-      'You will find everything from fast express tunnels along the big commuter roads to hand-wash crews and detailers closer to downtown. Expect everything from fast express tunnels along the big commuter roads to hand-wash crews and detailers closer to downtown.',
+      'You will find everything from fast express tunnels along the big commuter roads to hand-wash crews and detailers closer to downtown.',
     ],
     facts: [{ k: 'Typical wash cadence', v: 'Every 2–3 weeks' }, { k: 'Peak pollen', v: 'Feb–Apr, Oct–Dec' }, { k: 'Water rules', v: 'Check city stage' }],
     faqs: [
