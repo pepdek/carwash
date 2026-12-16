@@ -1,0 +1,27 @@
+{
+  "name": "carwash-directory",
+  "account_id": "6b52569c71f325073354ec2608f98e08",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // `wrangler deploy` (no --env) publishes the workers.dev preview without touching the zone.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "vars": { "SITE_URL": "https://carwash.directory" },
+  "observability": { "enabled": false },
+  // Routes live only on env.production, the same pattern as accidentattorney-directory. They are zone routes
+  // (not Custom Domains) because the zone has proxied DNS records for the apex and www that the API token cannot edit.
+  // `wrangler deploy --env production` attaches the zone routes and keeps the Worker name.
+  "env": {
+    "production": {
+      "name": "carwash-directory",
+      "workers_dev": true,
+      "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+      "vars": { "SITE_URL": "https://carwash.directory" },
+      "routes": [
+        { "pattern": "carwash.directory/*", "zone_name": "carwash.directory" },
+        { "pattern": "www.carwash.directory/*", "zone_name": "carwash.directory" }
+      ]
+    }
+  }
+}
