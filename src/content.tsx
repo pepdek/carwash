@@ -231,7 +231,9 @@ const Stub = ({ siteUrl, path, title, h, children }: S & { path: string; title: 
 export const Privacy = ({ siteUrl }: S) => (
   <Stub siteUrl={siteUrl} path="/privacy" title="Privacy Policy" h="Privacy">
     <h2>Right now</h2>
-    <p>This site does not use cookies, advertising trackers or analytics, and it has no forms that collect personal information. Our hosting provider may keep standard server logs, such as IP address and page requests, for security and operations.</p>
+    <p>This site has no forms that collect personal information and no advertising trackers. Our hosting provider may keep standard server logs, such as IP address and page requests, for security and operations.</p>
+    <h2>Analytics</h2>
+    <p>We use Google Analytics to count page views and, once listings are live, clicks on a business’s phone or website link. Google Analytics sets cookies and receives your IP address, browser and device details, and the pages you visit. For a contact click we record which business and which kind of link, not the number you call or anything you say. Google processes this data under its own <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a>. You can block it with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a> or your browser’s tracker blocking.</p>
     <h2>When claims open</h2>
     <p>We will explain what we collect (for example, owner contact details used for claim verification), why, how long we keep it and how to ask us to delete it. We will not sell your personal information.</p>
     <h2>External links</h2>

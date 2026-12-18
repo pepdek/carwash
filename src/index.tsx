@@ -1,9 +1,10 @@
 import { Hono } from 'hono';
+import { withAnalytics } from './analytics';
 import { CITIES, cityBySlug, type WashType } from './data';
 import { CityPage, Home, NotFound, SearchPage, TypeCityPage } from './pages';
 import { About, BuildLog, ForOwners, GuideMembership, GuideTouchless, GuidesIndex, Privacy, Terms } from './content';
 
-type Env = { Bindings: { ASSETS: Fetcher; SITE_URL: string } };
+type Env = { Bindings: { ASSETS: Fetcher; SITE_URL: string; GA_MEASUREMENT_ID?: string } };
 const app = new Hono<Env>();
 
 // The whole site is noindex until the owner says go: header, meta tag (in layout) and robots.txt.
@@ -12,6 +13,17 @@ app.use('*', async (c, next) => {
   c.res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   c.res.headers.set('X-Content-Type-Options', 'nosniff');
   c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
+
+// GA4 on the production hostname only (see src/analytics.ts). Previews and workers.dev get no tag.
+// Listing contact links should spread gaContactAttrs('phone' | 'email' | 'website', slug) when listings ship.
+app.use('*', async (c, next) => {
+  await next();
+  const res = await withAnalytics(c.req.raw, c.res, c.env);
+  if (res !== c.res) {
+    c.res = undefined;
+    c.res = res;
+  }
 });
 
 app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
