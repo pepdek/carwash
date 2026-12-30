@@ -3,9 +3,13 @@ import { withAnalytics } from './analytics';
 import { CITIES, cityBySlug, type WashType } from './data';
 import { CityPage, Home, NotFound, SearchPage, TypeCityPage } from './pages';
 import { About, BuildLog, ForOwners, GuideMembership, GuideTouchless, GuidesIndex, Privacy, Terms } from './content';
+import { CONTENT_SECURITY_POLICY, INDEXNOW_KEY, llmsTxt, robotsTxt, securityTxt, sitemapXml } from './seo';
 
 type Env = { Bindings: { ASSETS: Fetcher; SITE_URL: string; GA_MEASUREMENT_ID?: string } };
 const app = new Hono<Env>();
+
+const asset = (c: { env: { ASSETS: Fetcher }; req: { raw: Request } }, type: string, cache: string) =>
+  c.env.ASSETS.fetch(c.req.raw).then((r) => new Response(r.body, { status: r.status, headers: { 'content-type': type, 'cache-control': cache } }));
 
 // The whole site is noindex until the owner says go: header, meta tag (in layout) and robots.txt.
 app.use('*', async (c, next) => {
@@ -13,6 +17,10 @@ app.use('*', async (c, next) => {
   c.res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   c.res.headers.set('X-Content-Type-Options', 'nosniff');
   c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.res.headers.set('X-Frame-Options', 'DENY');
+  c.res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  c.res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  c.res.headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
 });
 
 // GA4 on the production hostname only (see src/analytics.ts). Previews and workers.dev get no tag.
@@ -26,11 +34,17 @@ app.use('*', async (c, next) => {
   }
 });
 
-app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
-app.get('/fonts/*', (c) => c.env.ASSETS.fetch(c.req.raw).then((r) => new Response(r.body, { status: r.status, headers: { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=31536000, immutable' } })));
-app.get('/favicon.svg', (c) => c.env.ASSETS.fetch(c.req.raw).then((r) => new Response(r.body, { status: r.status, headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' } })));
-
 const u = (c: { env: { SITE_URL: string } }) => c.env.SITE_URL;
+app.get('/robots.txt', (c) => c.text(robotsTxt(u(c))));
+app.get('/sitemap.xml', (c) => c.body(sitemapXml(u(c)), 200, { 'content-type': 'application/xml; charset=utf-8' }));
+app.get('/llms.txt', (c) => c.text(llmsTxt(u(c))));
+app.get('/.well-known/security.txt', (c) => c.text(securityTxt(u(c))));
+app.get('/security.txt', (c) => c.redirect('/.well-known/security.txt', 301));
+app.get(`/${INDEXNOW_KEY}.txt`, (c) => c.text(INDEXNOW_KEY));
+app.get('/fonts/*', (c) => asset(c, 'font/woff2', 'public, max-age=31536000, immutable'));
+app.get('/favicon.svg', (c) => asset(c, 'image/svg+xml', 'public, max-age=31536000, immutable'));
+app.get('/og.jpg', (c) => asset(c, 'image/jpeg', 'public, max-age=31536000, immutable'));
+
 app.get('/', (c) => c.html(<Home siteUrl={u(c)} />));
 app.get('/search', (c) => {
   const q = (c.req.query('q') ?? '').trim();
