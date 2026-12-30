@@ -29,13 +29,8 @@ export const Icon = ({ name }: { name: string }) => {
 
 export const LogoMark = () => (
   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <defs>
-      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14C2D6" /><stop offset="1" stop-color="#086E7D" /></linearGradient>
-    </defs>
-    <rect width="32" height="32" rx="10" fill="url(#lg)" />
+    <rect width="32" height="32" rx="10" fill="#d70466" />
     <path d="M16 6.5s6 6 6 10.2a6 6 0 0 1-12 0C10 12.5 16 6.5 16 6.5z" fill="#fff" />
-    <path d="M13 17.5a3 3 0 0 0 3 3" stroke="#086E7D" stroke-width="1.8" stroke-linecap="round" fill="none" />
-    <circle cx="24.5" cy="7.5" r="2" fill="#FFCB2E" />
   </svg>
 );
 
@@ -44,9 +39,9 @@ export type PageProps = {
   title: string; description: string; path: string; current?: string; crumbs?: Crumb[]; schema?: unknown[]; children?: Child; preload?: boolean;
 };
 
-
 export const Shell = (p: PageProps & { siteUrl: string }) => {
   const url = p.siteUrl + p.path;
+  const image = p.siteUrl + '/og.jpg';
   const org = {
     '@context': 'https://schema.org', '@type': 'Organization', name: SITE, url: p.siteUrl + '/',
     description: 'A car wash locator. Find tunnel, touchless, self-serve and hand-wash locations and link straight to each wash.',
@@ -59,58 +54,69 @@ export const Shell = (p: PageProps & { siteUrl: string }) => {
     <a href={href} class={opt ? 'opt' : ''} aria-current={p.current === href ? 'page' : undefined}>{label}</a>
   );
   return (
-    <html lang="en">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{p.title}</title>
-        <meta name="description" content={p.description} />
-        <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href={url} />
-        <meta name="theme-color" content="#0B2239" />
-        <meta property="og:title" content={p.title} />
-        <meta property="og:description" content={p.description} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={url} />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-        <link rel="preload" href="/fonts/text.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-        <style dangerouslySetInnerHTML={{ __html: CSS }} />
-        {ld(org)}
-        {crumbLd && ld(crumbLd)}
-        {(p.schema ?? []).map((s) => ld(s))}
-      </head>
-      <body>
-        <a class="skip" href="#main">Skip to content</a>
-        <div class="preview" role="note"><span aria-hidden="true"></span><b>Early launch.</b> City listings are coming soon. Not indexed by search engines.</div>
-        <header class="hdr">
-          <div class="wrap">
-            <a class="logo" href="/" aria-label="Carwash.directory home"><LogoMark /><span>Carwash<em>.directory</em></span></a>
-            <nav class="nav" aria-label="Main">
-              {nav('/#cities', 'Cities')}
-              {nav('/guides', 'Guides')}
-              {nav('/build-log', 'Build log')}
-              <a class="btn btn-primary btn-sm" href="/for-owners">For owners</a>
-            </nav>
-          </div>
-        </header>
-        <main id="main">{p.children}</main>
-        <footer class="ftr">
-          <div class="wrap">
-            <div class="cols">
-              <div>
-                <a class="logo" href="/"><LogoMark /><span>Carwash<em>.directory</em></span></a>
-                <p>A simple car wash locator. We point you to the wash’s own website and to directions. No middleman, no booking fees.</p>
-              </div>
-              <div><h4>Find a wash</h4><ul>{CITIES.map((c) => <li><a href={`/car-wash/${c.slug}`}>Car washes in {c.name}</a></li>)}<li><a href="/car-wash/denver-co/touchless">Touchless in Denver</a></li></ul></div>
-              <div><h4>Learn</h4><ul><li><a href="/guides/touchless-vs-tunnel-car-wash">Touchless vs. tunnel</a></li><li><a href="/guides/are-unlimited-car-wash-memberships-worth-it">Are memberships worth it?</a></li><li><a href="/build-log">Build log</a></li></ul></div>
-              <div><h4>Company</h4><ul><li><a href="/about">About</a></li><li><a href="/for-owners">For owners</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+    <>
+      {raw('<!DOCTYPE html>')}
+      <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>{p.title}</title>
+          <meta name="description" content={p.description} />
+          <meta name="robots" content="noindex, nofollow" />
+          <link rel="canonical" href={url} />
+          <meta name="theme-color" content="#ffffff" />
+          <meta property="og:title" content={p.title} />
+          <meta property="og:description" content={p.description} />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content={url} />
+          <meta property="og:image" content={image} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Carwash.directory: find a car wash near you" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={p.title} />
+          <meta name="twitter:description" content={p.description} />
+          <meta name="twitter:image" content={image} />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+          <style dangerouslySetInnerHTML={{ __html: CSS }} />
+          {ld(org)}
+          {crumbLd && ld(crumbLd)}
+          {(p.schema ?? []).map((s) => ld(s))}
+        </head>
+        <body>
+          <a class="skip" href="#main">Skip to content</a>
+          <div class="preview" role="note"><b>Early launch.</b> City listings are coming soon. Not indexed by search engines.</div>
+          <header class="hdr">
+            <div class="wrap">
+              <a class="logo" href="/" aria-label="Carwash.directory home"><LogoMark /><span class="full">Carwash<em>.directory</em></span><span class="short">Carwash</span></a>
+              <nav class="nav" aria-label="Main">
+                {nav('/#cities', 'Cities')}
+                {nav('/guides', 'Guides')}
+                {nav('/build-log', 'Build log')}
+                <a class="btn btn-ghost btn-sm" href="/for-owners">For owners</a>
+              </nav>
             </div>
-            <div class="fine">© 2026 {SITE}. Early launch: city listings coming soon. Paid placements are always labeled.</div>
-          </div>
-        </footer>
-      </body>
-    </html>
+          </header>
+          <main id="main">{p.children}</main>
+          <footer class="ftr">
+            <div class="wrap">
+              <div class="cols">
+                <div>
+                  <a class="logo" href="/"><LogoMark /><span>Carwash<em>.directory</em></span></a>
+                  <p>A simple car wash locator. We point you to the wash’s own website and to directions. No middleman, no booking fees.</p>
+                </div>
+                <div><h2>Find a wash</h2><ul>{CITIES.map((c) => <li><a href={`/car-wash/${c.slug}`}>Car washes in {c.name}</a></li>)}<li><a href="/car-wash/denver-co/touchless">Touchless in Denver</a></li></ul></div>
+                <div><h2>Learn</h2><ul><li><a href="/guides/touchless-vs-tunnel-car-wash">Touchless vs. tunnel</a></li><li><a href="/guides/are-unlimited-car-wash-memberships-worth-it">Are memberships worth it?</a></li><li><a href="/build-log">Build log</a></li></ul></div>
+                <div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/for-owners">For owners</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+              </div>
+              <div class="fine">© 2026 {SITE}. Early launch: city listings coming soon. Paid placements are always labeled.</div>
+            </div>
+          </footer>
+        </body>
+      </html>
+    </>
   );
 };
 
@@ -134,4 +140,3 @@ export const faqLd = (items: { q: string; a: string }[]) => ({
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });
-void raw;

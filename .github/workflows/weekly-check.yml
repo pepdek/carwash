@@ -1,0 +1,31 @@
+name: Weekly speed and SEO check
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Live headers and discovery files
+        run: |
+          set -euo pipefail
+          home=$(curl -fsSI https://carwash.directory/)
+          echo "$home"
+          echo "$home" | grep -qi 'x-robots-tag: noindex'
+          echo "$home" | grep -qi 'strict-transport-security:'
+          echo "$home" | grep -qi 'content-security-policy:'
+          curl -fsS https://carwash.directory/sitemap.xml | grep -q '<urlset'
+          curl -fsS https://carwash.directory/llms.txt | grep -q 'Carwash.directory'
+          curl -fsS https://carwash.directory/.well-known/security.txt | grep -q 'Contact:'
+          curl -fsS https://carwash.directory/ | grep -q '<!DOCTYPE html>'

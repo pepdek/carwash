@@ -1,6 +1,6 @@
 import { CITIES, TYPE_META, TYPE_ORDER, type City, type WashType } from './data';
 import { Faq, PageHead, Shell, faqLd, ld } from './layout';
-import { HeroArt, CityArt, TypeGuide } from './components';
+import { TypeGuide } from './components';
 import { Icon } from './layout';
 
 type S = { siteUrl: string };
@@ -17,15 +17,14 @@ export const Home = ({ siteUrl }: S) => (
           <p class="lede">Search by city or ZIP to open a local car wash guide: what the weather does to your paint, which wash type suits it, and answers to common questions. No sign-ups, no booking fees.</p>
           <form class="search" action="/search" method="get" role="search">
             <Icon name="search" />
-            <input name="q" type="search" list="cities" placeholder="City or ZIP code" aria-label="City or ZIP code" autocomplete="off" />
-            <datalist id="cities">{CITIES.map((c) => <option value={`${c.name}, ${c.state}`} />)}</datalist>
+            <input name="q" type="search" list="city-options" placeholder="City or ZIP code" aria-label="City or ZIP code" autocomplete="off" />
+            <datalist id="city-options">{CITIES.map((c) => <option value={`${c.name}, ${c.state}`} />)}</datalist>
             <button class="btn btn-primary" type="submit">Search</button>
           </form>
           <div class="chips" aria-label="City guides">
-            {CITIES.map((c) => <a class="chip" href={`/car-wash/${c.slug}`}><i style={`background:${c.tint}`}></i>{c.name}</a>)}
+            {CITIES.map((c) => <a class="chip" href={`/car-wash/${c.slug}`}>{c.name}</a>)}
           </div>
         </div>
-        <div class="hero-art"><HeroArt /></div>
       </div>
     </div>
 
@@ -57,8 +56,8 @@ export const Home = ({ siteUrl }: S) => (
         <div class="sec-head"><div><div class="eyebrow">City guides</div><h2>Start with your city</h2></div><p>More cities are on the way. Local listings are coming soon.</p></div>
         <div class="grid g3">
           {CITIES.map((c) => (
-            <a class="city-tile" style={`--t:${c.tint}`} href={`/car-wash/${c.slug}`}>
-              <CityArt /><span class="pill">City guide</span>
+            <a class="city-tile" href={`/car-wash/${c.slug}`}>
+              <span class="pill">City guide</span>
               <h3>{c.name}, {c.state}</h3><span>{c.tagline}</span>
             </a>
           ))}
@@ -80,10 +79,10 @@ export const Home = ({ siteUrl }: S) => (
     <section style="padding-top:0">
       <div class="wrap">
         <div class="owner-cta">
-          <div class="eyebrow" style="color:var(--sun)">For car wash owners</div>
+          <div class="eyebrow">For car wash owners</div>
           <h2>Know a great wash? List it free.</h2>
           <p>Free to claim. Keep your hours, services and website link current, and send more drivers to your door. Want to stand out? Optional paid plans are coming soon.</p>
-          <div class="row"><a class="btn btn-sun" href="/for-owners">List your wash free</a><a class="btn btn-ghost" href="/for-owners#plans">See plans</a></div>
+          <div class="row"><a class="btn btn-primary" href="/for-owners">List your wash free</a><a class="btn btn-ghost" href="/for-owners#plans">See plans</a></div>
         </div>
       </div>
     </section>
@@ -94,7 +93,7 @@ const OwnerCard = () => (
   <div class="card dark">
     <h3>Own a car wash?</h3>
     <p>Know a great wash? List it free and keep your details up to date.</p>
-    <a class="btn btn-sun btn-sm" href="/for-owners">List it free</a>
+    <a class="btn btn-primary btn-sm" href="/for-owners">List it free</a>
   </div>
 );
 const HowCard = () => (
@@ -211,7 +210,7 @@ export const NotFound = ({ siteUrl }: S) => (
   <Shell siteUrl={siteUrl} path="/404" title="Page not found | Carwash.directory" description="That page doesn’t exist.">
     <div class="narrow notfound">
       <h1>Off the map</h1>
-      <p class="lede">We couldn’t find that page. Try a city guide instead.</p>
+      <p class="lede" style="margin-inline:auto">We couldn’t find that page. Try a city guide instead.</p>
       <div class="chips" style="justify-content:center;margin-top:1.5rem">{CITIES.map((c) => <a class="chip" href={`/car-wash/${c.slug}`}>{c.name}, {c.state}</a>)}</div>
     </div>
   </Shell>
