@@ -37,7 +37,12 @@ app.use('*', async (c, next) => {
 const u = (c: { env: { SITE_URL: string } }) => c.env.SITE_URL;
 app.get('/robots.txt', (c) => c.text(robotsTxt(u(c))));
 app.get('/sitemap.xml', (c) => c.body(sitemapXml(u(c)), 200, { 'content-type': 'application/xml; charset=utf-8' }));
-app.get('/llms.txt', (c) => c.text(llmsTxt(u(c))));
+app.get('/llms.txt', (c) =>
+  c.body(llmsTxt(u(c)), 200, {
+    'content-type': 'text/plain; charset=utf-8',
+    'cache-control': 'public, max-age=3600',
+  }),
+);
 app.get('/.well-known/security.txt', (c) => c.text(securityTxt(u(c))));
 app.get('/security.txt', (c) => c.redirect('/.well-known/security.txt', 301));
 app.get(`/${INDEXNOW_KEY}.txt`, (c) => c.text(INDEXNOW_KEY));
